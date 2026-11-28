@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recruit CRM</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <strong class="brand">Recruit CRM</strong>
+      <nav>
+        <a href="#/" data-route="">Dashboard</a>
+        <a href="#/kandidaten" data-route="kandidaten">Kandidaten</a>
+        <a href="#/reeksen" data-route="reeksen">Reeksen</a>
+        <a href="#/instellingen" data-route="instellingen">Instellingen</a>
+      </nav>
+    </header>
+    <main id="view"></main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
