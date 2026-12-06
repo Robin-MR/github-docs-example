@@ -91,7 +91,7 @@ a.stat:hover { border-color: var(--accent); }
 .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 13px; color: var(--muted); }
 .table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
+table { width: 100%; min-width: 680px; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 tbody tr.clickable { cursor: pointer; }
@@ -107,7 +107,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .step input[type="number"] { width: 80px; }
 #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 50; width: min(520px, calc(100vw - 24px)); }
 #toast div { background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
-#toast div.error { background: var(--bad); color: #fff; }
+#toast div.error { background: var(--bad-bg); color: var(--bad); outline: 1px solid var(--bad); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
 .dot.on { background: var(--good); }
 code { background: var(--neutral-bg); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
