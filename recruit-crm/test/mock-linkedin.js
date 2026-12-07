@@ -160,6 +160,7 @@ render();
     if (url.pathname === '/feed/') return send(200, 'text/html', '<main><h1>Feed</h1></main>');
     const m = url.pathname.match(/^\/in\/([^/]+)\/?$/);
     if (m && people[m[1]]) return send(200, 'text/html', profilePage(m[1]));
+    if (url.pathname.startsWith('/search/')) state.lastSearch = url;
     if (url.pathname.startsWith('/search/')) return send(200, 'text/html', searchPage(Number(url.searchParams.get('page')) || 1));
     send(404, 'text/plain', 'not found');
   });

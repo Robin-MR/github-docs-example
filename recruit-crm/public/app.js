@@ -473,6 +473,14 @@ async function candidateDialog(id, done) {
 
 function importDialog(done) {
   const vacancy = h('input', { placeholder: 'Bijvoorbeeld: Senior Java Developer' });
+  const keywords = h('input', { placeholder: 'Bijvoorbeeld: java developer' });
+  const check = (label, checked) => {
+    const input = h('input', { type: 'checkbox', checked });
+    return { input, node: h('label', { class: 'row', style: 'gap:6px;margin-bottom:6px' }, input, h('span', {}, label)) };
+  };
+  const available = check('Alleen mensen die aangeven beschikbaar te zijn (freelance, zzp, interim, open to work)', true);
+  const netherlands = check('Alleen in Nederland', true);
+  const secondDegree = check('Alleen tweedegraads connecties (accepteren uitnodigingen vaker)', false);
   const url = h('input', { placeholder: 'https://www.linkedin.com/search/results/people/?keywords=...' });
   const pages = h('input', { type: 'number', min: 1, max: 10, value: 2 });
   const csv = h('textarea', { placeholder: 'Naam;LinkedIn;Functie;Bedrijf;Vacature\nJan Jansen;linkedin.com/in/jan-jansen;Developer;Acme;Java Developer' });
@@ -490,22 +498,34 @@ function importDialog(done) {
       onclick: async () => {
         searchBtn.disabled = true;
         searchBtn.textContent = 'Bezig met ophalen…';
-        const r = await attempt(() => api('POST', '/search-import', { url: url.value, pages: Number(pages.value), vacancy: vacancy.value }));
+        const r = await attempt(() => api('POST', '/search-import', {
+            keywords: keywords.value,
+            available: available.input.checked,
+            netherlands: netherlands.input.checked,
+            second_degree: secondDegree.input.checked,
+            url: url.value,
+            pages: Number(pages.value),
+            vacancy: vacancy.value,
+          }));
         searchBtn.disabled = false;
-        searchBtn.textContent = 'Ophalen uit LinkedIn';
+        searchBtn.textContent = 'Zoeken op LinkedIn';
         if (!r) return;
         toast(`${r.found} profielen gevonden, ${r.created} nieuw toegevoegd, ${r.duplicates} stonden er al in`);
         done();
       },
     },
-    'Ophalen uit LinkedIn',
+    'Zoeken op LinkedIn',
   );
   const dlg = openDialog(
     h('h2', {}, 'Kandidaten importeren'),
     field('Vacature voor deze kandidaten (wordt gebruikt in de berichten)', vacancy),
-    h('h2', {}, 'Uit een LinkedIn-zoekopdracht'),
-    h('p', { class: 'muted small' }, 'Zoek en filter zelf op LinkedIn, kopieer de URL uit de adresbalk en plak die hier. De robot leest de resultaten in het eigen browservenster.'),
-    field('URL van de zoekopdracht', url),
+    h('h2', {}, 'Zoeken op LinkedIn'),
+    h('p', { class: 'muted small' }, 'De robot zoekt in het eigen browservenster en zet de gevonden profielen als "Nieuw" in je CRM. Er wordt nog niemand benaderd.'),
+    field('Zoekwoorden', keywords),
+    available.node,
+    netherlands.node,
+    secondDegree.node,
+    field('Of plak de URL van een zoekopdracht die je zelf op LinkedIn hebt gefilterd (dan worden de keuzes hierboven genegeerd)', url),
     h('div', { class: 'row' }, field('Aantal pagina\'s (max. 10)', pages), searchBtn),
     h('h2', { style: 'margin-top:16px' }, 'Uit een CSV-bestand'),
     h('p', { class: 'muted small' }, 'Kolommen: Naam en LinkedIn zijn verplicht; Voornaam, Functie, Bedrijf, Locatie, E-mail, Vacature en Notities zijn optioneel.'),

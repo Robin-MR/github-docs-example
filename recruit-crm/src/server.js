@@ -38,6 +38,23 @@ export function normalizeLinkedInUrl(input, { allowAnyHost = false } = {}) {
   return allowAnyHost ? `${u.origin}/in/${m[1]}/` : null;
 }
 
+/** Woorden waarmee mensen in hun profiel aangeven dat ze beschikbaar zijn voor een opdracht. */
+const AVAILABLE_TERMS = 'freelance OR freelancer OR zzp OR interim OR beschikbaar OR "open to work"';
+/** LinkedIn-code voor de locatie Nederland in zoekopdrachten. */
+const GEO_NETHERLANDS = '102890719';
+
+/** Maakt de URL van een personen-zoekopdracht op LinkedIn uit de keuzes in het importvenster. */
+export function buildSearchUrl(baseUrl, { keywords, available = false, netherlands = false, secondDegree = false }) {
+  let kw = String(keywords || '').trim();
+  if (available) kw = `(${kw}) AND (${AVAILABLE_TERMS})`;
+  const u = new URL('/search/results/people/', baseUrl);
+  u.searchParams.set('keywords', kw);
+  if (netherlands) u.searchParams.set('geoUrn', JSON.stringify([GEO_NETHERLANDS]));
+  if (secondDegree) u.searchParams.set('network', JSON.stringify(['S']));
+  u.searchParams.set('origin', 'FACETED_SEARCH');
+  return u.toString();
+}
+
 function companyFromHeadline(headline) {
   const m = String(headline || '').match(/\s(?:bij|at|@)\s+(.+)$/i);
   return m ? m[1].trim() : null;
@@ -221,17 +238,35 @@ export function createApp({ db, browser, worker, allowAnyHost = false }) {
 
   app.post('/api/search-import', async (req, res) => {
     const pages = Math.min(10, Math.max(1, Number(req.body.pages) || 1));
-    let url;
-    try {
-      url = new URL(String(req.body.url || ''));
-    } catch {
-      return res.status(400).json({ error: 'Plak de volledige URL van je LinkedIn-zoekopdracht' });
+    const keywords = String(req.body.keywords || '').trim();
+    let url = null;
+    if (!keywords) {
+      if (!String(req.body.url || '').trim()) {
+        return res.status(400).json({ error: 'Vul zoekwoorden in, of plak de URL van een eigen LinkedIn-zoekopdracht' });
+      }
+      try {
+        url = new URL(String(req.body.url).trim());
+      } catch {
+        return res.status(400).json({ error: 'Plak de volledige URL van je LinkedIn-zoekopdracht' });
+      }
+      if (!allowAnyHost && !/(^|\.)linkedin\.com$/i.test(url.hostname)) {
+        return res.status(400).json({ error: 'Dit is geen LinkedIn-URL' });
+      }
     }
-    if (!allowAnyHost && !/(^|\.)linkedin\.com$/i.test(url.hostname)) {
-      return res.status(400).json({ error: 'Dit is geen LinkedIn-URL' });
-    }
     try {
-      const found = await browser.run((driver) => driver.collectSearch(url.toString(), { pages }));
+      const found = await browser.run((driver) =>
+        driver.collectSearch(
+          url
+            ? url.toString()
+            : buildSearchUrl(driver.baseUrl, {
+                keywords,
+                available: Boolean(req.body.available),
+                netherlands: Boolean(req.body.netherlands),
+                secondDegree: Boolean(req.body.second_degree),
+              }),
+          { pages },
+        ),
+      );
       let created = 0;
       let duplicates = 0;
       for (const row of found) {
@@ -318,6 +353,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     executablePath: process.env.BROWSER_PATH || undefined,
     channel: process.env.BROWSER_CHANNEL || 'chrome',
     args: process.env.BROWSER_ARGS ? process.env.BROWSER_ARGS.split(' ') : [],
+    baseUrl: process.env.LINKEDIN_BASE_URL || undefined,
   });
   const worker = new Worker({ db, browser });
   const app = createApp({ db, browser, worker, allowAnyHost: process.env.ALLOW_ANY_HOST === '1' });

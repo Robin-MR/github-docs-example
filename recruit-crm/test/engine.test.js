@@ -5,7 +5,7 @@ import { processCandidate } from '../src/engine.js';
 import { render } from '../src/templates.js';
 import { Worker, budgets, nextWindowStart, withinWorkHours } from '../src/worker.js';
 import { mapCsvRow, parseCsv } from '../src/csv.js';
-import { normalizeLinkedInUrl } from '../src/server.js';
+import { buildSearchUrl, normalizeLinkedInUrl } from '../src/server.js';
 
 const DAY = 86400000;
 
@@ -266,4 +266,20 @@ test('csv-import en url-normalisatie', () => {
   assert.equal(normalizeLinkedInUrl('https://nl.linkedin.com/in/Jan-J/details/'), 'https://www.linkedin.com/in/Jan-J/');
   assert.equal(normalizeLinkedInUrl('https://evil.example/in/jan'), null);
   assert.equal(normalizeLinkedInUrl('https://www.linkedin.com/company/acme'), null);
+});
+
+test('zoekopdracht opbouwen uit zoekwoorden en filters', () => {
+  const plain = new URL(buildSearchUrl('https://www.linkedin.com', { keywords: ' java developer ' }));
+  assert.equal(plain.origin + plain.pathname, 'https://www.linkedin.com/search/results/people/');
+  assert.equal(plain.searchParams.get('keywords'), 'java developer');
+  assert.equal(plain.searchParams.has('geoUrn'), false);
+  assert.equal(plain.searchParams.has('network'), false);
+
+  const full = new URL(buildSearchUrl('https://www.linkedin.com', { keywords: 'java developer', available: true, netherlands: true, secondDegree: true }));
+  assert.equal(
+    full.searchParams.get('keywords'),
+    '(java developer) AND (freelance OR freelancer OR zzp OR interim OR beschikbaar OR "open to work")',
+  );
+  assert.equal(full.searchParams.get('geoUrn'), '["102890719"]');
+  assert.equal(full.searchParams.get('network'), '["S"]');
 });

@@ -11,8 +11,11 @@ met Playwright, alsof je zelf klikt en typt.
   5 dagen later een opvolgbericht. Berichten gebruiken variabelen zoals `{{voornaam}}` en `{{vacature}}`.
 - **Robot**: voert de reeksen uit binnen je werktijden en daglimieten, ziet wanneer een uitnodiging
   is geaccepteerd en stopt de reeks zodra een kandidaat reageert.
-- **Kandidaten vinden**: plak de URL van een LinkedIn-zoekopdracht en de robot leest de resultaten in,
-  of importeer een CSV-bestand.
+- **Kandidaten vinden**: typ zoekwoorden (bijvoorbeeld "java developer") en de robot zoekt zelf op
+  LinkedIn, optioneel alleen in Nederland en alleen mensen die in hun profiel aangeven beschikbaar te
+  zijn (freelance, zzp, interim, open to work). Je kunt ook de URL van een eigen zoekopdracht plakken
+  of een CSV-bestand importeren. Gevonden profielen komen als "Nieuw" in het CRM; benaderen gebeurt pas
+  als je ze in een reeks zet.
 
 ## Installeren en starten
 
@@ -58,6 +61,9 @@ Laat de computer aan en het Chrome-venster open zolang de robot moet werken.
 - **Reacties herkennen** gebeurt door het gesprek te openen en te kijken wie het laatste bericht
   stuurde. Reageert iemand langs een andere weg, zet de kandidaat dan zelf op "Gereageerd"; een
   handmatige statuswijziging stopt de reeks altijd.
+- **Zoeken op beschikbaarheid** gaat op woorden in het profiel. Het echte filter "Open to work" bestaat
+  alleen in LinkedIn Recruiter; wie dat alleen voor recruiters heeft aangezet, vind je zo niet. Gratis
+  LinkedIn-accounts kunnen per maand maar een beperkt aantal zoekopdrachten doen.
 - **Notities bij uitnodigingen** zijn bij gratis LinkedIn-accounts beperkt in aantal en lengte.
   Laat de tekst van de uitnodigingsstap leeg om zonder notitie uit te nodigen.
 - **Privacy (AVG).** Je slaat persoonsgegevens van kandidaten op. Zorg voor een grondslag, informeer
