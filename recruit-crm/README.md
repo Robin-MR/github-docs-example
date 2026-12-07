@@ -25,6 +25,9 @@ npm start
 
 Open daarna <http://localhost:3210>.
 
+Op een Mac kan het ook zonder terminal: dubbelklik in Finder op `start-mac.command`. Dat installeert de
+onderdelen als dat nog niet is gebeurd, start de app en opent hem in je browser.
+
 ## Eerste gebruik
 
 1. Klik op het dashboard op **LinkedIn openen** en log in het geopende Chrome-venster in.
